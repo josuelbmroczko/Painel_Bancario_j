@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel Bancário Moderno</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #0d6efd;
+            --success-color: #198754;
+            --danger-color: #dc3545;
+            --light-color: #f8f9fa;
+            --dark-color: #212529;
+            --border-color: #dee2e6;
+            --border-radius: 0.5rem;
+            --box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #e9ecef;
+            color: var(--dark-color);
+            padding: 2rem;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 2rem;
+            color: var(--dark-color);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+        }
+
+        .card {
+            background: #fff;
+            padding: 2rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            border: 1px solid var(--border-color);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.5em;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            color: var(--primary-color);
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        input[type="text"],
+        input[type="number"] {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius);
+            font-family: 'Poppins', sans-serif;
+            font-size: 1rem;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.25);
+        }
+
+        button {
+            width: 100%;
+            padding: 0.85rem;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            font-family: 'Poppins', sans-serif;
+            transition: background-color 0.2s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        button:hover {
+            background-color: #0b5ed7;
+        }
+
+        button:disabled {
+            background-color: #6c757d;
+            cursor: not-allowed;
+        }
+
+        .btn-danger { background-color: var(--danger-color); }
+        .btn-danger:hover { background-color: #b02a37; }
+
+        .btn-success { background-color: var(--success-color); }
+        .btn-success:hover { background-color: #146c43; }
+
+        .spinner {
+            width: 1.2em;
+            height: 1.2em;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* --- Estilo das Notificações (Toasts) --- */
+        #notification-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .toast {
+            padding: 1rem 1.5rem;
+            border-radius: var(--border-radius);
+            color: #fff;
+            font-weight: 600;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            opacity: 0;
+            transform: translateX(100%);
+            animation: slideIn 0.5s forwards, fadeOut 0.5s 4.5s forwards;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .toast-success { background-color: var(--success-color); }
+        .toast-error { background-color: var(--danger-color); }
+
+        @keyframes slideIn {
+            to { opacity: 1; transform: translateX(0); }
+        }
+        @keyframes fadeOut {
+            to { opacity: 0; }
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1><i class="fas fa-university"></i> Painel Bancário Moderno</h1>
+    <div class="grid">
+        <div class="card">
+            <div class="card-header"><i class="fas fa-user-plus"></i> Criar Nova Conta</div>
+            <form id="formCriarConta">
+                <div class="form-group">
+                    <label for="numeroConta">Número da Conta</label>
+                    <input type="text" id="numeroConta" placeholder="Ex: 12345-6" required>
+                </div>
+                <div class="form-group">
+                    <label for="titular">Nome do Titular</label>
+                    <input type="text" id="titular" placeholder="Ex: Maria Souza" required>
+                </div>
+                <div class="form-group">
+                    <label for="saldoInicial">Saldo Inicial</label>
+                    <input type="number" id="saldoInicial" step="0.01" placeholder="Ex: 100.50" required>
+                </div>
+                <button type="submit">
+                    <span class="btn-text">Criar Conta</span>
+                    <div class="spinner" style="display: none;"></div>
+                </button>
+            </form>
+        </div>
+
+        <div class="card">
+            <div class="card-header"><i class="fas fa-search-dollar"></i> Consultar Conta</div>
+            <form id="formConsultarConta">
+                <div class="form-group">
+                    <label for="consultaNumeroConta">Número da Conta</label>
+                    <input type="text" id="consultaNumeroConta" placeholder="Digite o número para consultar" required>
+                </div>
+                <button type="submit">
+                    <span class="btn-text">Consultar</span>
+                    <div class="spinner" style="display: none;"></div>
+                </button>
+            </form>
+            <div id="consulta-resultado" style="margin-top: 1rem; font-size: 1.1rem; padding: 1rem; background: var(--light-color); border-radius: var(--border-radius); display: none;"></div>
+        </div>
+
+        <div class="card">
+            <div class="card-header"><i class="fas fa-exchange-alt"></i> Realizar Operação</div>
+            <form id="formOperacao">
+                <div class="form-group">
+                    <label for="opNumeroConta">Número da Conta</label>
+                    <input type="text" id="opNumeroConta" placeholder="Conta para a operação" required>
+                </div>
+                <div class="form-group">
+                    <label for="opValor">Valor (R$)</label>
+                    <input type="number" id="opValor" step="0.01" placeholder="Digite o valor" required>
+                </div>
+                <div style="display: flex; gap: 1rem;">
+                    <button type="button" class="btn-success" onclick="realizarOperacao('deposito', this)">
+                        <span class="btn-text">Depositar</span>
+                        <div class="spinner" style="display: none;"></div>
+                    </button>
+                    <button type="button" class="btn-danger" onclick="realizarOperacao('saque', this)">
+                        <span class="btn-text">Sacar</span>
+                        <div class="spinner" style="display: none;"></div>
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <div class="card">
+            <div class="card-header"><i class="fas fa-paper-plane"></i> Transferir Fundos</div>
+            <form id="formTransferencia">
+                <div class="form-group">
+                    <label for="transfOrigem">Conta de Origem</label>
+                    <input type="text" id="transfOrigem" required>
+                </div>
+                <div class="form-group">
+                    <label for="transfDestino">Conta de Destino</label>
+                    <input type="text" id="transfDestino" required>
+                </div>
+                <div class="form-group">
+                    <label for="transfValor">Valor (R$)</label>
+                    <input type="number" id="transfValor" step="0.01" required>
+                </div>
+                <button type="submit">
+                    <span class="btn-text">Transferir</span>
+                    <div class="spinner" style="display: none;"></div>
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div id="notification-container"></div>
+
+<script>
+    const API_BASE_URL = 'http://localhost:8080';
+
+    // --- Sistema de Notificação ---
+    const notificationContainer = document.getElementById('notification-container');
+
+    function showNotification(message, type = 'success') {
+        const toast = document.createElement('div');
+        toast.className = `toast toast-${type}`;
+        const iconClass = type === 'success' ? 'fa-check-circle' : 'fa-times-circle';
+        toast.innerHTML = `<i class="fas ${iconClass}"></i> ${message}`;
+        notificationContainer.appendChild(toast);
+
+        setTimeout(() => {
+            toast.remove();
+        }, 5000);
+    }
+
+    // --- Lógica de Carregamento dos Botões ---
+    function toggleButtonLoading(button, isLoading) {
+        const text = button.querySelector('.btn-text');
+        const spinner = button.querySelector('.spinner');
+        if (isLoading) {
+            button.disabled = true;
+            text.style.display = 'none';
+            spinner.style.display = 'block';
+        } else {
+            button.disabled = false;
+            text.style.display = 'block';
+            spinner.style.display = 'none';
+        }
+    }
+
+    // --- Funções da API ---
+
+    // 1. CRIAR CONTA
+    document.getElementById('formCriarConta').addEventListener('submit', async function(event) {
+        event.preventDefault();
+        const form = event.target;
+        const button = form.querySelector('button');
+        toggleButtonLoading(button, true);
+
+        const data = {
+            numeroConta: form.elements.numeroConta.value,
+            titular: form.elements.titular.value,
+            saldo: parseFloat(form.elements.saldoInicial.value)
+        };
+
+        try {
+            const response = await fetch(`${API_BASE_URL}/contas`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+
+            if (!response.ok) {
+                const errorText = await response.text();
+                throw new Error(errorText || 'Erro ao criar conta.');
+            }
+
+            const novaConta = await response.json();
+            showNotification(`Conta para ${novaConta.titular} criada com sucesso!`);
+            form.reset(); // Limpa o formulário
+        } catch (error) {
+            showNotification(error.message, 'error');
+        } finally {
+            toggleButtonLoading(button, false);
+        }
+    });
+
+    // 2. CONSULTAR CONTA
+    document.getElementById('formConsultarConta').addEventListener('submit', async function(event) {
+        event.preventDefault();
+        const form = event.target;
+        const button = form.querySelector('button');
+        const numeroConta = form.elements.consultaNumeroConta.value;
+        const resultadoDiv = document.getElementById('consulta-resultado');
+        toggleButtonLoading(button, true);
+        resultadoDiv.style.display = 'none';
+
+        try {
+            const response = await fetch(`${API_BASE_URL}/contas/${numeroConta}`);
+            if (response.status === 404) throw new Error('Conta não encontrada.');
+            if (!response.ok) throw new Error('Erro ao buscar conta.');
+
+            const data = await response.json();
+            resultadoDiv.innerHTML = `
+                <strong>Titular:</strong> ${data.titular}<br>
+                <strong>Conta:</strong> ${data.numeroConta}<br>
+                <strong>Saldo:</strong> R$ ${data.saldo.toFixed(2)}
+            `;
+            resultadoDiv.style.display = 'block';
+        } catch (error) {
+            showNotification(error.message, 'error');
+        } finally {
+            toggleButtonLoading(button, false);
+        }
+    });
+
+    // 3. REALIZAR DEPÓSITO OU SAQUE
+    async function realizarOperacao(tipo, button) {
+        const form = document.getElementById('formOperacao');
+        const numeroConta = form.elements.opNumeroConta.value;
+        const valor = form.elements.opValor.value;
+
+        if (!numeroConta || !valor) {
+            showNotification('Preencha o número da conta e o valor.', 'error');
+            return;
+        }
+
+        toggleButtonLoading(button, true);
+        const data = { valor: parseFloat(valor) };
+
+        try {
+            const response = await fetch(`${API_BASE_URL}/contas/${numeroConta}/${tipo}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+
+            const responseText = await response.text();
+            if (!response.ok) throw new Error(responseText);
+
+            showNotification(responseText);
+            form.reset(); // Limpa o formulário
+        } catch (error) {
+            showNotification(error.message, 'error');
+        } finally {
+            toggleButtonLoading(button, false);
+        }
+    }
+
+    // 4. REALIZAR TRANSFERÊNCIA
+    document.getElementById('formTransferencia').addEventListener('submit', async function(event) {
+        event.preventDefault();
+        const form = event.target;
+        const button = form.querySelector('button');
+        toggleButtonLoading(button, true);
+
+        const data = {
+            contaOrigem: form.elements.transfOrigem.value,
+            contaDestino: form.elements.transfDestino.value,
+            valor: parseFloat(form.elements.transfValor.value)
+        };
+
+        try {
+            const response = await fetch(`${API_BASE_URL}/contas/transferencia`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+
+            const responseText = await response.text();
+            if (!response.ok) throw new Error(responseText);
+
+            showNotification(responseText);
+            form.reset(); // Limpa o formulário
+        } catch (error) {
+            showNotification(error.message, 'error');
+        } finally {
+            toggleButtonLoading(button, false);
+        }
+    });
+</script>
+
+</body>
+</html>
